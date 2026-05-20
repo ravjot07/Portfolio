@@ -96,7 +96,8 @@ export default function AskMe() {
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [cmdHistory, setCmdHistory] = useState([]);
   const inputRef = useRef(null);
-  const endRef = useRef(null);
+  const scrollRef = useRef(null);
+  const didMountRef = useRef(false);
 
   const runCommand = useCallback((raw) => {
     const cmd = raw.trim().toLowerCase();
@@ -146,7 +147,13 @@ export default function AskMe() {
   };
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    // Skip the initial mount — otherwise the page jumps down to this section on load.
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [lines]);
 
   return (
@@ -213,7 +220,7 @@ export default function AskMe() {
             </div>
 
             {/* scrollback */}
-            <div className="p-4 sm:p-5 font-mono text-sm leading-relaxed min-h-[340px] max-h-[440px] overflow-y-auto">
+            <div ref={scrollRef} className="p-4 sm:p-5 font-mono text-sm leading-relaxed min-h-[340px] max-h-[440px] overflow-y-auto">
               {lines.map((l, i) => {
                 if (l.kind === "sys")
                   return (
@@ -242,7 +249,6 @@ export default function AskMe() {
                   </p>
                 );
               })}
-              <div ref={endRef} />
             </div>
 
             {/* input */}
